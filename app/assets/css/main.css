@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #F5F6F8;
+  --color-surface: #FFFFFF;
+  --color-primary-text: #111827;
+  --color-secondary-text: #6B7280;
+  --color-muted: #9CA3AF;
+  --color-line: #E5E7EB;
+  --color-subtle-bg: #F3F4F6;
+  --color-subtle-surface: #F9FAFB;
+  --color-brand: #E5484D;
+  --color-brand-hover: #C93A40;
+  --color-brand-soft: #FCA5A8;
+  --color-danger-soft: #FFF7F7;
+  --color-reader-bg: #0B0D10;
+  --color-reader-toolbar: #15181D;
+  --color-reader-placeholder: #2B3038;
+  --color-reader-divider: #262B33;
+  --color-reader-border: #374151;
+  --color-reader-control: #20252D;
+  --color-reader-text: #F3F4F6;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --animate-carousel-scroll: carousel-scroll 60s linear infinite;
+  --animate-loading-pulse: loading-pulse 1.4s linear infinite;
+  --animate-skeleton-pulse: skeleton-pulse 1.4s ease-in-out infinite;
+
+  @keyframes carousel-scroll {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes loading-pulse {
+    from {
+      background-position: 200% 0;
+    }
+
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@layer base {
+  html {
+    @apply h-full bg-page font-sans text-primary-text;
+  }
+
+  body {
+    @apply m-0 min-h-full min-w-80 bg-page;
+  }
+
+  #__nuxt {
+    @apply flex min-h-screen min-h-dvh flex-col;
+  }
+
+  a {
+    @apply text-inherit;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}

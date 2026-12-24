@@ -1,0 +1,190 @@
+import type { CachedChapter } from '@/types/jm';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { h, nextTick } from 'vue';
+import ReaderView from '@/components/ReaderView.vue';
+
+const mocks = vi.hoisted(() => ({
+  getImageHosts: vi.fn(),
+}));
+
+vi.mock('@/stores/jm', () => ({
+  useJmStore: () => ({ getImageHosts: mocks.getImageHosts }),
+}));
+
+vi.mock('@/components/ReaderPage.vue', async () => {
+  const { defineComponent } = await vi.importActual<typeof import('vue')>('vue');
+  return {
+    default: defineComponent({
+      name: 'ReaderPage',
+      props: {
+        pageNumber: Number,
+        photoId: String,
+        filename: String,
+        scrambleId: Number,
+        hosts: Array,
+      },
+      setup(props) {
+        return () => h('div', {
+          'class': 'reader-page-stub',
+          'data-page': props.pageNumber,
+          'data-photo-id': props.photoId,
+          'data-filename': props.filename,
+          'data-hosts': props.hosts.join(','),
+        });
+      },
+    }),
+  };
+});
+
+class MockIntersectionObserver {
+  static instances: MockIntersectionObserver[] = [];
+
+  readonly callback: IntersectionObserverCallback;
+  readonly options?: IntersectionObserverInit;
+  readonly observed: Element[] = [];
+  observeCount = 0;
+  disconnectCount = 0;
+
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    this.callback = callback;
+    this.options = options;
+    MockIntersectionObserver.instances.push(this);
+  }
+
+  observe(target: Element): void {
+    this.observeCount += 1;
+    this.observed.push(target);
+  }
+
+  unobserve(): void {}
+
+  disconnect(): void {
+    this.disconnectCount += 1;
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+
+  trigger(isIntersecting = true): void {
+    this.callback(
+      [
+        { isIntersecting } as IntersectionObserverEntry,
+      ],
+      this as unknown as IntersectionObserver,
+    );
+  }
+}
+
+function makeChapter(imageCount: number, photoId = '413446'): CachedChapter {
+  return {
+    photoId,
+    albumId: '400222',
+    name: '第一话',
+    images: Array.from(
+      { length: imageCount },
+      (_, index) => `${String(index + 1).padStart(5, '0')}.webp`,
+    ),
+    scrambleId: 220980,
+    scrambleFallback: false,
+  };
+}
+
+function mountView(chapter = makeChapter(25)) {
+  return mount(ReaderView, {
+    props: {
+      chapter,
+      albumId: '400222',
+      photoId: chapter.photoId,
+    },
+    slots: {
+      footer: (slotProps: { allEnabled: boolean; total: number }) => h(
+        'div',
+        { class: 'reader-footer-state' },
+        `${slotProps.allEnabled}-${slotProps.total}`,
+      ),
+    },
+  });
+}
+
+beforeEach(() => {
+  mocks.getImageHosts.mockReset().mockReturnValue(['img.example.com', 'img2.example.com']);
+  MockIntersectionObserver.instances = [];
+  vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('readerView', () => {
+  it('initially renders only ten pages and updates batches when the sentinel intersects', async () => {
+    const wrapper = mountView();
+    const observer = MockIntersectionObserver.instances[0]!;
+
+    expect(observer.options?.rootMargin).toBe('600px 0px');
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(10);
+    expect(wrapper.get('.reader-page-stub').attributes()).toMatchObject({
+      'data-page': '1',
+      'data-photo-id': '413446',
+      'data-filename': '00001.webp',
+      'data-hosts': 'img.example.com,img2.example.com',
+    });
+    expect(wrapper.get('.reader-view__sentinel').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.get('.reader-footer-state').text()).toBe('false-25');
+    expect(mocks.getImageHosts).toHaveBeenCalled();
+
+    observer.trigger(false);
+    await nextTick();
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(10);
+
+    observer.trigger(true);
+    await flushPromises();
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(20);
+    expect(observer.observeCount).toBe(2);
+
+    observer.trigger(true);
+    await flushPromises();
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(25);
+    expect(wrapper.get('.reader-footer-state').text()).toBe('true-25');
+    wrapper.unmount();
+  });
+
+  it('resets the enabled batch when the chapter changes', async () => {
+    const wrapper = mountView();
+    const observer = MockIntersectionObserver.instances[0]!;
+    observer.trigger(true);
+    await flushPromises();
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(20);
+
+    const nextChapter = makeChapter(30, '413447');
+    await wrapper.setProps({
+      chapter: nextChapter,
+      photoId: nextChapter.photoId,
+    });
+    await flushPromises();
+
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(10);
+    expect(wrapper.get('.reader-page-stub').attributes('data-photo-id')).toBe('413447');
+    expect(wrapper.get('.reader-footer-state').text()).toBe('false-30');
+    wrapper.unmount();
+  });
+
+  it('enables every page when IntersectionObserver is unavailable', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const wrapper = mountView(makeChapter(12));
+    await flushPromises();
+
+    expect(wrapper.findAll('.reader-page-stub')).toHaveLength(12);
+    expect(wrapper.get('.reader-footer-state').text()).toBe('true-12');
+    wrapper.unmount();
+  });
+
+  it('disconnects its observer on unmount', () => {
+    const wrapper = mountView();
+    const observer = MockIntersectionObserver.instances[0]!;
+    wrapper.unmount();
+    expect(observer.disconnectCount).toBeGreaterThanOrEqual(1);
+  });
+});
