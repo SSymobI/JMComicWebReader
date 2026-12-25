@@ -19,7 +19,7 @@ describe('searchBox', () => {
   it('submits a valid JM number and navigates to album', async () => {
     const wrapper = mount(SearchBox);
     const input = wrapper.get('input[aria-label="搜索 JM 号或链接"]');
-    expect(input.attributes('placeholder')).toBe('输入 JM 号或本子/章节链接');
+    expect(input.attributes('placeholder')).toBe('输入 JM 号、链接或抽象文本');
     await input.setValue('JM404884');
     await wrapper.get('form').trigger('submit');
     await flushPromises();
@@ -36,7 +36,7 @@ describe('searchBox', () => {
     await flushPromises();
     expect(mocks.push).not.toHaveBeenCalled();
     const alert = wrapper.get('[role="alert"]');
-    expect(alert.text()).toBe('请输入有效的 JM 号或本子/章节链接');
+    expect(alert.text()).toBe('请输入有效的 JM 号、链接或抽象文本');
     expect((input.element as HTMLInputElement).value).toBe('abc');
 
     await input.setValue('abcd');
@@ -52,6 +52,16 @@ describe('searchBox', () => {
     await wrapper.get('form').trigger('submit');
     await flushPromises();
     expect(mocks.push).not.toHaveBeenCalled();
-    expect(wrapper.get('[role="alert"]').text()).toBe('请输入有效的 JM 号或本子/章节链接');
+    expect(wrapper.get('[role="alert"]').text()).toBe('请输入有效的 JM 号、链接或抽象文本');
+  });
+
+  it('extracts an album id from pasted abstract text and navigates', async () => {
+    const wrapper = mount(SearchBox, {
+      props: { variant: 'large' },
+    });
+    await wrapper.get('input').setValue('双刀侠在35分钟内搓了0次背，掉下来234次');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(mocks.push).toHaveBeenCalledWith('/album/350234');
   });
 });

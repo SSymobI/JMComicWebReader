@@ -65,6 +65,15 @@ export const useJmStore = defineStore('jm', () => {
   ): Promise<ResolveAlbumResult> {
     const { force = false, signal } = options;
     if (!force) {
+      const cachedAlbum = albums.value[requestedId] ?? findCachedAlbumByChapter(requestedId);
+      if (cachedAlbum) {
+        return Promise.resolve({
+          album: cachedAlbum,
+          highlightChapterId: cachedAlbum.id === requestedId
+            ? null
+            : requestedId,
+        });
+      }
       const pending = pendingResolvedAlbums.get(requestedId);
       if (pending) {
         return pending;
@@ -86,6 +95,15 @@ export const useJmStore = defineStore('jm', () => {
       });
     pendingResolvedAlbums.set(requestedId, request);
     return request;
+  }
+
+  function findCachedAlbumByChapter(chapterId: string): AlbumDetail | null {
+    for (const album of Object.values(albums.value)) {
+      if (album.chapters.some(chapter => chapter.id === chapterId)) {
+        return album;
+      }
+    }
+    return null;
   }
 
   function loadChapter(photoId: string, options: CacheOptions = {}): Promise<CachedChapter> {
@@ -137,6 +155,7 @@ export const useJmStore = defineStore('jm', () => {
     ensureConfig,
     loadAlbum,
     resolveAlbumByInput,
+    findCachedAlbumByChapter,
     loadChapter,
     getImageHosts,
   };

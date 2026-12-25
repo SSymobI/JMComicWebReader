@@ -92,6 +92,8 @@ vi.mock('@/components/ReaderToolbar.vue', async () => {
         chapterName: String,
         chapters: Array,
         infoOpen: Boolean,
+        currentPage: Number,
+        totalPages: Number,
       },
       emits: ['openInfo'],
       setup(props, { emit }) {
@@ -117,6 +119,7 @@ vi.mock('@/components/ReaderView.vue', async () => {
         albumId: String,
         photoId: String,
       },
+      emits: ['update:currentPage'],
       setup(_props, { slots }) {
         return () => h('section', { class: 'reader-view-stub' }, [
           slots.footer?.({
@@ -283,6 +286,8 @@ describe('read page', () => {
       chapterName: '第一话',
       chapters: album.chapters,
       infoOpen: false,
+      currentPage: 1,
+      totalPages: 2,
     });
     expect(wrapper.getComponent({ name: 'ReaderView' }).props()).toMatchObject({
       albumId: '400222',
@@ -470,5 +475,27 @@ describe('read page', () => {
       author: '作者A / 作者B',
     });
     expect(wrapper.get('.share-card-modal-stub').text()).toBe('400222|测试漫画|作者A / 作者B');
+  });
+
+  it('updates the toolbar counter from reader page events and resets on chapter change', async () => {
+    state.status.value = 'ready';
+    state.chapter.value = makeChapter();
+    state.album.value = makeAlbum();
+    state.sidebarAlbum.value = makeAlbum();
+    state.albumStatus.value = 'ready';
+    const wrapper = mount(ReadPage);
+    await settleSidebar(wrapper);
+
+    wrapper.getComponent({ name: 'ReaderView' }).vm.$emit('update:currentPage', 2);
+    await nextTick();
+    expect(wrapper.getComponent({ name: 'ReaderToolbar' }).props()).toMatchObject({
+      currentPage: 2,
+      totalPages: 2,
+    });
+
+    mocks.route.params.photoId = '413447';
+    await nextTick();
+    await flushPromises();
+    expect(wrapper.getComponent({ name: 'ReaderToolbar' }).props('currentPage')).toBe(1);
   });
 });

@@ -20,7 +20,7 @@ function clearError(): void {
 async function submit(): Promise<void> {
   const parsed = parseJmInput(query.value);
   if (!parsed.ok) {
-    error.value = '请输入有效的 JM 号或本子/章节链接';
+    error.value = '请输入有效的 JM 号、链接或抽象文本';
     return;
   }
   error.value = '';
@@ -36,7 +36,7 @@ async function submit(): Promise<void> {
     @submit.prevent="submit"
   >
     <div
-      class="search-box__field flex w-full min-w-0 items-center rounded-xl border border-line bg-surface shadow-[0_2px_10px_rgba(17,24,39,0.06)] transition-[border-color,box-shadow] duration-150 ease-linear focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.15)]"
+      class="search-box__field flex w-full min-w-0 items-center rounded-xl border border-line bg-surface shadow-[var(--shadow-float)] transition-[border-color,box-shadow] duration-150 ease-linear focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(229,72,77,0.15)]"
       :class="variant === 'large' ? 'h-[60px] gap-2.5 pr-2 pl-4' : 'h-10 gap-2 pr-1.5 pl-3'"
     >
       <svg
@@ -59,7 +59,7 @@ async function submit(): Promise<void> {
         inputmode="search"
         autocomplete="off"
         aria-label="搜索 JM 号或链接"
-        placeholder="输入 JM 号或本子/章节链接"
+        placeholder="输入 JM 号、链接或抽象文本"
         @input="clearError"
       >
       <button
@@ -73,8 +73,8 @@ async function submit(): Promise<void> {
     </div>
     <p
       v-if="error"
-      class="search-box__error m-0 mt-1.5 text-[13px] leading-[1.4] text-brand-hover"
-      :class="variant === 'compact' ? 'absolute top-[calc(100%+6px)] right-0 z-50 m-0 max-w-[min(320px,calc(100vw-32px))] rounded-lg border border-line bg-surface px-2.5 py-1.5 shadow-[0_4px_14px_rgba(17,24,39,0.12)]' : ''"
+      class="search-box__error m-0 mt-1.5 text-[13px] leading-[1.4] text-brand-text"
+      :class="variant === 'compact' ? 'absolute top-[calc(100%+6px)] right-0 z-50 m-0 max-w-[min(320px,calc(100vw-32px))] rounded-lg border border-line bg-surface px-2.5 py-1.5 shadow-[var(--shadow-float)]' : ''"
       role="alert"
     >
       {{ error }}

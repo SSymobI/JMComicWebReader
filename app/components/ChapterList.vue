@@ -50,8 +50,8 @@ watch(
         <NuxtLink
           :to="`/read/${chapter.id}`"
           :aria-current="chapter.id === activeChapterId ? 'true' : undefined"
-          class="chapter-list__link flex h-full min-h-10 min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-sm leading-[1.4] text-[#374151] no-underline [overflow-wrap:anywhere]"
-          :class="chapter.id === activeChapterId ? 'chapter-list__link--active bg-brand/10 font-bold text-brand-hover hover:bg-brand/10' : 'hover:bg-subtle-bg'"
+          class="chapter-list__link flex h-full min-h-10 min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-sm leading-[1.4] text-body-text no-underline [overflow-wrap:anywhere]"
+          :class="chapter.id === activeChapterId ? 'chapter-list__link--active bg-brand/10 font-bold text-brand-text hover:bg-brand/10' : 'hover:bg-subtle-bg'"
         >
           <span class="chapter-list__index min-w-6 shrink-0 basis-auto text-xs text-muted tabular-nums" aria-hidden="true">{{ chapter.index + 1 }}</span>
           <span class="chapter-list__name min-w-0">{{ chapter.name }}</span>

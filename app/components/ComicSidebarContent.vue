@@ -94,7 +94,7 @@ function formatCount(value: number): string {
         标签
       </h3>
       <div v-if="album.tags.length" class="comic-sidebar__tags flex flex-wrap gap-1.5">
-        <span v-for="tag in album.tags" :key="tag" class="comic-sidebar__tag rounded-full bg-subtle-bg px-2 py-[3px] text-xs text-[#374151] [overflow-wrap:anywhere]">
+        <span v-for="tag in album.tags" :key="tag" class="comic-sidebar__tag rounded-full bg-subtle-bg px-2 py-[3px] text-xs text-body-text [overflow-wrap:anywhere]">
           {{ tag }}
         </span>
       </div>
@@ -107,7 +107,7 @@ function formatCount(value: number): string {
       <h3 class="mb-2 mt-0 text-sm font-bold text-primary-text">
         简介
       </h3>
-      <p class="comic-sidebar__description m-0 whitespace-pre-wrap text-sm leading-[1.7] text-[#374151] [overflow-wrap:anywhere]">
+      <p class="comic-sidebar__description m-0 whitespace-pre-wrap text-sm leading-[1.7] text-body-text [overflow-wrap:anywhere]">
         {{ album.description || '暂无简介' }}
       </p>
     </div>
@@ -129,7 +129,7 @@ function formatCount(value: number): string {
       </div>
     </div>
   </div>
-  <div v-else class="comic-sidebar__error flex flex-col items-start gap-2.5 text-sm text-[#374151]">
+  <div v-else class="comic-sidebar__error flex flex-col items-start gap-2.5 text-sm text-body-text">
     <p v-if="errorCode === 'NOT_FOUND'" class="m-0">
       未找到所属漫画信息
     </p>

@@ -69,7 +69,7 @@ function setDrawerOpen(value: boolean): void {
       aria-busy="true"
     >
       <div
-        class="album-loading__placeholder aspect-[2/3] w-full max-w-[420px] animate-loading-pulse rounded-xl bg-[linear-gradient(110deg,#E5E7EB_20%,#F3F4F6_40%,#E5E7EB_60%)] bg-[length:200%_100%] motion-reduce:animate-none"
+        class="album-loading__placeholder skeleton-gradient aspect-[2/3] w-full max-w-[420px] animate-loading-pulse rounded-xl motion-reduce:animate-none"
         aria-hidden="true"
       />
       <p class="m-0">

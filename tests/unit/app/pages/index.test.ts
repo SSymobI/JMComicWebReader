@@ -55,9 +55,9 @@ describe('home page', () => {
     expect(logo.attributes('src')).toBe('/favicon.ico');
     expect(logo.attributes('alt')).toBe('');
     expect(wrapper.get('input[aria-label="搜索 JM 号或链接"]').attributes('placeholder'))
-      .toBe('输入 JM 号或本子/章节链接');
+      .toBe('输入 JM 号、链接或抽象文本');
     expect(wrapper.get('form').classes()).toContain('search-box--large');
-    expect(wrapper.get('button').text()).toBe('检索');
+    expect(wrapper.get('.search-box__submit').text()).toBe('检索');
     expect(wrapper.find('.history-panel').exists()).toBe(true);
     expect(wrapper.find('.carousel-background').exists()).toBe(true);
     const github = wrapper.get('a.home-github');

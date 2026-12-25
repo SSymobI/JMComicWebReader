@@ -12,7 +12,15 @@
   --color-brand: #E5484D;
   --color-brand-hover: #C93A40;
   --color-brand-soft: #FCA5A8;
+  --color-brand-text: #C93A40;
   --color-danger-soft: #FFF7F7;
+  --color-danger: #B91C1C;
+  --color-body-text: #374151;
+  --color-skeleton-base: #E5E7EB;
+  --color-skeleton-highlight: #F3F4F6;
+  --color-reader-skeleton-base: #20252D;
+  --color-reader-skeleton-highlight: #2B3038;
+  --color-reader-inverse-text: #111827;
   --color-reader-bg: #0B0D10;
   --color-reader-toolbar: #15181D;
   --color-reader-placeholder: #2B3038;
@@ -20,6 +28,10 @@
   --color-reader-border: #374151;
   --color-reader-control: #20252D;
   --color-reader-text: #F3F4F6;
+  --shadow-soft: 0 6px 24px rgb(17 24 39 / 0.06);
+  --shadow-float: 0 2px 10px rgb(17 24 39 / 0.08);
+  --shadow-cover: 0 8px 24px rgb(17 24 39 / 0.16);
+  --shadow-modal: 0 18px 48px rgb(17 24 39 / 0.22);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --animate-carousel-scroll: carousel-scroll 60s linear infinite;
   --animate-loading-pulse: loading-pulse 1.4s linear infinite;
@@ -58,6 +70,33 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-page: #0F1115;
+    --color-surface: #171A20;
+    --color-primary-text: #F3F4F6;
+    --color-secondary-text: #A7AFBC;
+    --color-muted: #7D8591;
+    --color-line: #2C323C;
+    --color-subtle-bg: #222730;
+    --color-subtle-surface: #1C2129;
+    --color-brand-soft: #7D3A3E;
+    --color-brand-text: #FF9296;
+    --color-danger-soft: #2A171A;
+    --color-danger: #FCA5A5;
+    --color-body-text: #D1D5DB;
+    --color-skeleton-base: #252B34;
+    --color-skeleton-highlight: #323946;
+    --shadow-soft: 0 6px 24px rgb(0 0 0 / 0.28);
+    --shadow-float: 0 2px 10px rgb(0 0 0 / 0.3);
+    --shadow-cover: 0 8px 24px rgb(0 0 0 / 0.42);
+    --shadow-modal: 0 18px 48px rgb(0 0 0 / 0.55);
+  }
+
   html {
     @apply h-full bg-page font-sans text-primary-text;
   }
@@ -83,4 +122,32 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand;
   }
+}
+
+.skeleton-gradient {
+  background-image: linear-gradient(
+    110deg,
+    var(--color-skeleton-base) 20%,
+    var(--color-skeleton-highlight) 40%,
+    var(--color-skeleton-base) 60%
+  );
+  background-size: 200% 100%;
+}
+
+.reader-skeleton-gradient {
+  background-image: linear-gradient(
+    110deg,
+    var(--color-reader-skeleton-base) 20%,
+    var(--color-reader-skeleton-highlight) 40%,
+    var(--color-reader-skeleton-base) 60%
+  );
+  background-size: 200% 100%;
+}
+
+.carousel-background__scrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-page) 20%, transparent) 0%,
+    color-mix(in srgb, var(--color-page) 72%, transparent) 100%
+  );
 }

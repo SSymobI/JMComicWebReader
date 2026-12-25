@@ -26,6 +26,6 @@ const panels = [
         >
       </div>
     </div>
-    <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(245_246_248_/_20%)_0%,rgb(245_246_248_/_72%)_100%)]" />
+    <div class="carousel-background__scrim pointer-events-none absolute inset-0" />
   </div>
 </template>

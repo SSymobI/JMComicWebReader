@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="reader-page w-full min-w-0 bg-reader-bg">
+  <div ref="root" class="reader-page w-full min-w-0 bg-reader-bg" :data-page-number="pageNumber">
     <template v-if="state === 'loaded' && result">
       <img
         v-if="result.kind === 'image'"
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
       </p>
       <button
         type="button"
-        class="reader-page__retry min-h-10 min-w-[88px] cursor-pointer rounded-md border border-reader-text bg-reader-text px-[18px] py-2 text-sm font-semibold text-primary-text"
+        class="reader-page__retry min-h-10 min-w-[88px] cursor-pointer rounded-md border border-reader-text bg-reader-text px-[18px] py-2 text-sm font-semibold text-reader-inverse-text"
         @click="retry"
       >
         重试
