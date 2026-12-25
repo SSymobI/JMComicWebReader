@@ -93,7 +93,7 @@ function closeDrawer(): void {
       <div id="comic-sidebar" class="comic-sidebar__drawer-panel relative min-h-full bg-surface px-5 pb-5 pt-14">
         <button
           type="button"
-          class="comic-sidebar__close absolute right-3 top-3 z-10 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface p-0 text-[22px] leading-none text-[#374151]"
+          class="comic-sidebar__close absolute right-3 top-3 z-10 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface p-0 text-[22px] leading-none text-body-text"
           aria-label="关闭漫画信息"
           @click="closeDrawer"
         >

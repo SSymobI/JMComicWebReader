@@ -5,9 +5,9 @@
   <strong>JM Reader — 只读、非官方的 JMComic 漫画浏览站</strong>
 </div>
 
-JMComicWebReader（站点名 **JM Reader**）用于按 JM 号或本子/章节链接查看漫画信息、章节与图片，并提供本地浏览历史与分享卡片导出。项目仅提供只读浏览，不提供账号、评论、上传等写入能力，与 JMComic 官方无关；内容可能包含成人向信息，仅限 18 岁及以上用户访问。
+### 介绍
 
-项目源码：[SSymobI/JMComicWebReader](https://github.com/SSymobI/JMComicWebReader)
+JMComicWebReader（站点名 **JM Reader**）用于按 JM 号（及抽象文本中提取的 JM 号）或本子/章节链接查看漫画信息、章节与图片，并提供本地浏览历史与分享卡片导出。项目仅提供只读浏览，不提供账号、评论、上传等写入能力，与 JMComic 官方无关；内容可能包含成人向信息，仅限 18 岁及以上用户访问。
 
 ### 环境要求
 

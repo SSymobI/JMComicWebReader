@@ -1,7 +1,7 @@
 import type { CachedChapter } from '@/types/jm';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { h, nextTick } from 'vue';
+import { defineComponent, h, nextTick } from 'vue';
 import ReaderView from '@/components/ReaderView.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -26,7 +26,8 @@ vi.mock('@/components/ReaderPage.vue', async () => {
       },
       setup(props) {
         return () => h('div', {
-          'class': 'reader-page-stub',
+          'class': 'reader-page reader-page-stub',
+          'data-page-number': String(props.pageNumber),
           'data-page': props.pageNumber,
           'data-photo-id': props.photoId,
           'data-filename': props.filename,
@@ -108,6 +109,21 @@ function mountView(chapter = makeChapter(25)) {
   });
 }
 
+function mountViewInScroller(chapter = makeChapter(25)) {
+  const Host = defineComponent({
+    setup() {
+      return () => h('main', { class: 'test-scroller' }, [
+        h(ReaderView, {
+          chapter,
+          albumId: '400222',
+          photoId: chapter.photoId,
+        }),
+      ]);
+    },
+  });
+  return mount(Host);
+}
+
 beforeEach(() => {
   mocks.getImageHosts.mockReset().mockReturnValue(['img.example.com', 'img2.example.com']);
   MockIntersectionObserver.instances = [];
@@ -116,6 +132,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('readerView', () => {
@@ -186,5 +203,42 @@ describe('readerView', () => {
     const observer = MockIntersectionObserver.instances[0]!;
     wrapper.unmount();
     expect(observer.disconnectCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it('emits the page crossing the reading reference line on scroll', async () => {
+    let pageOffset = 0;
+    const rect = (top: number, bottom: number) => ({
+      top,
+      bottom,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: bottom - top,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.matches('main')) {
+        return rect(0, 600);
+      }
+      const pageNumber = Number(this.dataset.pageNumber);
+      if (pageNumber > 0) {
+        return rect((pageNumber - 1) * 500 - pageOffset, pageNumber * 500 - pageOffset);
+      }
+      return rect(0, 0);
+    });
+
+    const wrapper = mountViewInScroller();
+    const readerView = wrapper.getComponent(ReaderView);
+    const scroller = wrapper.get('main');
+
+    pageOffset = 450;
+    await scroller.trigger('scroll');
+    await vi.waitFor(() => {
+      const events = readerView.emitted('update:currentPage') ?? [];
+      expect(events[events.length - 1]).toEqual([2]);
+    });
+    wrapper.unmount();
   });
 });

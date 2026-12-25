@@ -246,10 +246,20 @@ export function useReaderPage(photoId: Ref<string>): ReaderPageState {
 
     status.value = 'loading';
     chapter.value = null;
-    album.value = null;
-    albumStatus.value = 'loading';
 
     const id = photoId.value;
+    const cachedAlbum = !force && isCanonicalId(id)
+      ? store.findCachedAlbumByChapter(id)
+      : null;
+    if (cachedAlbum) {
+      album.value = cachedAlbum;
+      albumStatus.value = 'ready';
+    }
+    else {
+      album.value = null;
+      albumStatus.value = 'loading';
+    }
+
     if (!isCanonicalId(id)) {
       status.value = 'not_found';
       albumStatus.value = 'not_found';
@@ -278,6 +288,11 @@ export function useReaderPage(photoId: Ref<string>): ReaderPageState {
         return null;
       }
     })();
+
+    if (cachedAlbum) {
+      await chapterTask;
+      return;
+    }
 
     const albumTask = loadAlbumFor(
       id,

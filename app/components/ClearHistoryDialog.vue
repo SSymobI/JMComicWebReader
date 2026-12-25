@@ -33,7 +33,7 @@ function handleConfirm(): void {
     :trap-focus="true"
     @update:show="handleUpdateShow"
   >
-    <div class="confirm-dialog w-[min(92vw,420px)] rounded-[14px] bg-surface p-6 shadow-[0_18px_48px_rgba(17,24,39,0.22)]">
+    <div class="confirm-dialog w-[min(92vw,420px)] rounded-[14px] bg-surface p-6 shadow-[var(--shadow-modal)]">
       <h2 class="confirm-dialog__title mb-2.5 text-lg font-bold text-primary-text">
         清空浏览记录
       </h2>

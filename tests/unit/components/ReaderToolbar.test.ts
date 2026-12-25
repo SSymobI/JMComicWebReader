@@ -32,7 +32,13 @@ const chapters: Chapter[] = [
   },
 ];
 
-function mountToolbar(photoId = '413447', infoOpen = false, items = chapters) {
+function mountToolbar(
+  photoId = '413447',
+  infoOpen = false,
+  items = chapters,
+  currentPage = 1,
+  totalPages = 0,
+) {
   return mount(ReaderToolbar, {
     props: {
       albumId: '400222',
@@ -40,6 +46,8 @@ function mountToolbar(photoId = '413447', infoOpen = false, items = chapters) {
       chapterName: items.find(item => item.id === photoId)?.name ?? '章节',
       chapters: items,
       infoOpen,
+      currentPage,
+      totalPages,
     },
   });
 }
@@ -117,5 +125,35 @@ describe('readerToolbar', () => {
 
     await wrapper.setProps({ infoOpen: true });
     expect(info!.attributes('aria-expanded')).toBe('true');
+  });
+
+  it('shows and clamps the current chapter page counter', async () => {
+    const wrapper = mountToolbar('413447', false, chapters, 3, 24);
+    const counter = wrapper.get('.reader-toolbar__counter');
+    expect(counter.text()).toBe('第 3 / 24 页');
+    expect(counter.attributes('aria-label')).toBe('第 3 页，共 24 页');
+
+    await wrapper.setProps({ currentPage: 30 });
+    expect(wrapper.get('.reader-toolbar__counter').text()).toBe('第 24 / 24 页');
+
+    await wrapper.setProps({ totalPages: 0 });
+    expect(wrapper.find('.reader-toolbar__counter').exists()).toBe(false);
+  });
+
+  it('swaps the mobile positions of the info button and page counter', () => {
+    const wrapper = mountToolbar('413447', false, chapters, 3, 24);
+    const info = wrapper.get('.reader-toolbar__info');
+    const nav = wrapper.get('.reader-toolbar__nav');
+    const slot = wrapper.get('.reader-toolbar__counter-slot');
+
+    expect(info.classes()).toEqual(expect.arrayContaining(['order-3', 'ml-auto', 'lg:hidden']));
+    expect(nav.classes()).toEqual(expect.arrayContaining(['order-4', 'lg:order-none']));
+    expect(slot.classes()).toEqual(expect.arrayContaining([
+      'order-5',
+      'basis-full',
+      'justify-end',
+      'lg:contents',
+    ]));
+    expect(slot.get('.reader-toolbar__counter').text()).toBe('第 3 / 24 页');
   });
 });

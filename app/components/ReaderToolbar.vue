@@ -10,8 +10,12 @@ const props = withDefaults(defineProps<{
   chapterName: string;
   chapters: Chapter[];
   infoOpen?: boolean;
+  currentPage?: number;
+  totalPages?: number;
 }>(), {
   infoOpen: false,
+  currentPage: 1,
+  totalPages: 0,
 });
 
 const emit = defineEmits<{
@@ -20,6 +24,21 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const nav = computed(() => buildChapterNav(props.chapters, props.photoId));
+const pageTotal = computed(() => (
+  Number.isFinite(props.totalPages)
+    ? Math.max(0, Math.trunc(props.totalPages))
+    : 0
+));
+const pageCurrent = computed(() => (
+  pageTotal.value > 0
+    ? Math.min(
+        Math.max(1, Number.isFinite(props.currentPage)
+          ? Math.trunc(props.currentPage)
+          : 1),
+        pageTotal.value,
+      )
+    : 0
+));
 
 function goPrevious(): void {
   if (nav.value.prev) {
@@ -57,7 +76,20 @@ function changeChapter(event: Event): void {
       {{ chapterName }}
     </span>
 
-    <div v-if="nav.hasMultiple" class="reader-toolbar__nav flex min-w-0 flex-[1_1_100%] flex-wrap items-center gap-2 lg:flex-[0_1_auto]">
+    <div
+      v-if="pageTotal > 0"
+      class="reader-toolbar__counter-slot order-5 flex shrink-0 basis-full justify-end lg:contents"
+    >
+      <span
+        class="reader-toolbar__counter inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md border border-reader-border bg-reader-control px-2.5 py-1.5 text-[13px] leading-[1.2] text-reader-text tabular-nums"
+        :aria-label="`第 ${pageCurrent} 页，共 ${pageTotal} 页`"
+        :title="`第 ${pageCurrent} 页，共 ${pageTotal} 页`"
+      >
+        第 {{ pageCurrent }} / {{ pageTotal }} 页
+      </span>
+    </div>
+
+    <div v-if="nav.hasMultiple" class="reader-toolbar__nav order-4 flex min-w-0 flex-[1_1_100%] flex-wrap items-center gap-2 lg:order-none lg:flex-[0_1_auto]">
       <button
         type="button"
         class="reader-toolbar__button inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-reader-border bg-reader-control px-2.5 py-1.5 text-[13px] leading-[1.2] text-reader-text disabled:cursor-not-allowed disabled:text-secondary-text disabled:opacity-65"
@@ -92,7 +124,7 @@ function changeChapter(event: Event): void {
 
     <button
       type="button"
-      class="reader-toolbar__info ml-auto inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-reader-border bg-reader-control px-2.5 py-1.5 text-[13px] leading-[1.2] text-reader-text lg:hidden"
+      class="reader-toolbar__info order-3 ml-auto inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-reader-border bg-reader-control px-2.5 py-1.5 text-[13px] leading-[1.2] text-reader-text lg:hidden"
       :aria-expanded="infoOpen ? 'true' : 'false'"
       aria-controls="comic-sidebar"
       @click="emit('openInfo')"

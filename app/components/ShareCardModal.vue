@@ -372,14 +372,14 @@ onBeforeUnmount(() => {
     :trap-focus="true"
     @update:show="handleUpdateShow"
   >
-    <section class="share-card-modal relative max-h-[90vh] w-[min(92vw,420px)] overflow-y-auto rounded-[14px] bg-surface p-6 shadow-[0_18px_48px_rgba(17,24,39,0.22)]" aria-labelledby="share-card-modal-title">
+    <section class="share-card-modal relative max-h-[90vh] w-[min(92vw,420px)] overflow-y-auto rounded-[14px] bg-surface p-6 shadow-[var(--shadow-modal)]" aria-labelledby="share-card-modal-title">
       <header class="share-card-modal__header mb-4 flex items-center gap-3 pr-9">
         <h2 id="share-card-modal-title" class="share-card-modal__title m-0 text-lg font-bold text-primary-text">
           生成分享卡片
         </h2>
         <button
           type="button"
-          class="share-card-modal__close absolute right-3 top-3 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface p-0 text-[22px] leading-none text-[#374151]"
+          class="share-card-modal__close absolute right-3 top-3 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface p-0 text-[22px] leading-none text-body-text"
           aria-label="关闭"
           @click="handleClose"
         >
@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
         </p>
 
         <div v-else-if="status === 'error'" class="share-card-modal__failure flex flex-col items-center gap-3 py-6">
-          <p class="share-card-modal__failure-text m-0 text-sm text-[#374151]">
+          <p class="share-card-modal__failure-text m-0 text-sm text-body-text">
             卡片生成失败
           </p>
           <button
@@ -433,10 +433,10 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <p v-if="status === 'ready' && exportError" class="share-card-modal__message m-0 text-center text-sm text-[#B91C1C]" role="alert">
+        <p v-if="status === 'ready' && exportError" class="share-card-modal__message m-0 text-center text-sm text-danger" role="alert">
           {{ exportError }}
         </p>
-        <p v-if="status === 'ready' && shareError" class="share-card-modal__message m-0 text-center text-sm text-[#B91C1C]" role="alert">
+        <p v-if="status === 'ready' && shareError" class="share-card-modal__message m-0 text-center text-sm text-danger" role="alert">
           {{ shareError }}
         </p>
       </div>

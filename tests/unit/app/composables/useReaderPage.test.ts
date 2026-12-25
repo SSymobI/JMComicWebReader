@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     loadChapter: vi.fn(),
     resolveAlbumByInput: vi.fn(),
     loadAlbum: vi.fn(),
+    findCachedAlbumByChapter: vi.fn(),
   },
   history: {
     record: vi.fn(),
@@ -103,6 +104,7 @@ beforeEach(() => {
     highlightChapterId: null,
   });
   mocks.jm.loadAlbum.mockReset().mockResolvedValue(makeAlbum());
+  mocks.jm.findCachedAlbumByChapter.mockReset().mockReturnValue(null);
   mocks.history.record.mockReset();
   document.title = 'JM Reader';
 });
@@ -198,6 +200,53 @@ describe('useReaderPage', () => {
     expect(ctx.state.readerChapters.value).toHaveLength(2);
     expect(baseAlbum.chapters).toHaveLength(1);
     expect(ctx.state.sidebarAlbum.value).not.toBe(baseAlbum);
+  });
+
+  it('reuses a cached album across chapter switches without refetching or showing a loading sidebar', async () => {
+    const album = makeAlbum('400222', [
+      {
+        id: '413446',
+        name: '第一话',
+        sort: 1,
+        index: 0,
+      },
+      {
+        id: '413447',
+        name: '第二话',
+        sort: 2,
+        index: 1,
+      },
+    ]);
+    mocks.jm.loadChapter.mockImplementation((id: string) => Promise.resolve(
+      makeChapter(id, '400222', id === '413447'
+        ? '第二话'
+        : '第一话'),
+    ));
+    mocks.jm.findCachedAlbumByChapter.mockImplementation((id: string) => (
+      album.chapters.some(chapter => chapter.id === id)
+        ? album
+        : null
+    ));
+    const ctx = mountReader('413446');
+
+    expect(ctx.state.album.value).toBe(album);
+    expect(ctx.state.albumStatus.value).toBe('ready');
+    await flushPromises();
+    expect(ctx.state.status.value).toBe('ready');
+    expect(mocks.jm.resolveAlbumByInput).not.toHaveBeenCalled();
+    expect(mocks.jm.loadAlbum).not.toHaveBeenCalled();
+
+    ctx.photoId.value = '413447';
+    await nextTick();
+    expect(ctx.state.album.value).toBe(album);
+    expect(ctx.state.albumStatus.value).toBe('ready');
+    await flushPromises();
+
+    expect(ctx.state.chapter.value?.photoId).toBe('413447');
+    expect(ctx.state.album.value).toBe(album);
+    expect(ctx.state.albumStatus.value).toBe('ready');
+    expect(mocks.jm.resolveAlbumByInput).not.toHaveBeenCalled();
+    expect(mocks.jm.loadAlbum).not.toHaveBeenCalled();
   });
 
   it('keeps history and album status when the chapter fails but the album succeeds', async () => {

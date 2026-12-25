@@ -137,6 +137,44 @@ describe('useJmStore album cache', () => {
     expect(store.albums['400222']?.name).toBe('系列');
     expect(store.albums['413446']).toBeUndefined();
   });
+
+  it('reuses a cached album by chapter id and keeps concurrent resolution deduplicated', async () => {
+    const { fetchMock, store } = setup((url) => {
+      if (url.endsWith('/setting')) {
+        return jsonResponse(envelope({ img_host: 'cdn.example.com' }));
+      }
+      if (url.includes('/album?id=413446')) {
+        return jsonResponse(envelope({
+          id: '413446',
+          series_id: '400222',
+          name: null,
+          images: ['00001.webp'],
+        }));
+      }
+      return jsonResponse(envelope({
+        id: '400222',
+        name: '系列',
+        series: [
+          { id: '413445', name: '一', sort: 1 },
+          { id: '413446', name: '二', sort: 2 },
+        ],
+      }));
+    });
+
+    const first = await store.resolveAlbumByInput('413446');
+    expect(store.findCachedAlbumByChapter('413445')?.id).toBe('400222');
+    expect(store.findCachedAlbumByChapter('missing')).toBeNull();
+    const callsAfterResolve = fetchMock.mock.calls.length;
+
+    const second = await store.resolveAlbumByInput('413445');
+    expect(second).toEqual({
+      album: first.album,
+      highlightChapterId: '413445',
+    });
+    const album = await store.resolveAlbumByInput('400222');
+    expect(album.highlightChapterId).toBeNull();
+    expect(fetchMock.mock.calls.length).toBe(callsAfterResolve);
+  });
 });
 
 describe('useJmStore chapter cache', () => {

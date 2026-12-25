@@ -16,7 +16,7 @@ watch(() => [props.album.id, props.host], () => {
 </script>
 
 <template>
-  <div class="comic-cover flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-subtle-bg shadow-[0_8px_24px_rgba(17,24,39,0.08)]">
+  <div class="comic-cover flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-subtle-bg shadow-[var(--shadow-cover)]">
     <img
       v-if="!failed && host"
       :src="buildAlbumImageUrl(host, album.id)"

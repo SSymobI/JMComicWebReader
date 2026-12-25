@@ -31,6 +31,8 @@ const {
 const drawerOpen = ref(false);
 const sidebarCollapsed = ref(false);
 const shareOpen = ref(false);
+const currentPage = ref(1);
+const totalPages = computed(() => chapter.value?.images.length ?? 0);
 
 const ComicSidebar = defineAsyncComponent({
   loader: () => import('@/components/ComicSidebar.vue'),
@@ -47,6 +49,7 @@ function openShare(): void {
 }
 
 watch(photoId, () => {
+  currentPage.value = 1;
   void nextTick(() => {
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       window.scrollTo({ top: 0 });
@@ -69,7 +72,7 @@ watch(photoId, () => {
       aria-busy="true"
     >
       <div
-        class="read-loading__placeholder aspect-[3/4] w-full max-w-[420px] animate-loading-pulse rounded-lg bg-[linear-gradient(110deg,#20252D_20%,#2B3038_40%,#20252D_60%)] bg-[length:200%_100%] motion-reduce:animate-none"
+        class="read-loading__placeholder reader-skeleton-gradient aspect-[3/4] w-full max-w-[420px] animate-loading-pulse rounded-lg motion-reduce:animate-none"
         aria-hidden="true"
       />
       <p class="m-0">
@@ -84,12 +87,15 @@ watch(photoId, () => {
         :chapter-name="chapter.name"
         :chapters="readerChapters"
         :info-open="drawerOpen"
+        :current-page="currentPage"
+        :total-pages="totalPages"
         @open-info="drawerOpen = true"
       />
       <ReaderView
         :chapter="chapter"
         :album-id="chapter.albumId"
         :photo-id="photoId"
+        @update:current-page="currentPage = $event"
       >
         <template #footer="{ allEnabled }">
           <ReaderBottomNav
