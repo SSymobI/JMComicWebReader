@@ -8,6 +8,7 @@ import ReaderBottomNav from '@/components/ReaderBottomNav.vue';
 import ReaderToolbar from '@/components/ReaderToolbar.vue';
 import ReaderView from '@/components/ReaderView.vue';
 import ShareCardModal from '@/components/ShareCardModal.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useReaderPage } from '@/composables/useReaderPage';
 
 const route = useRoute();
@@ -32,7 +33,14 @@ const drawerOpen = ref(false);
 const sidebarCollapsed = ref(false);
 const shareOpen = ref(false);
 const currentPage = ref(1);
+const firstPageVisible = ref(true);
+const isMobileViewport = useMediaQuery('(max-width: 1023px)');
 const totalPages = computed(() => chapter.value?.images.length ?? 0);
+const headerCollapsed = computed(() => (
+  status.value === 'ready'
+  && isMobileViewport.value
+  && !firstPageVisible.value
+));
 
 const ComicSidebar = defineAsyncComponent({
   loader: () => import('@/components/ComicSidebar.vue'),
@@ -50,6 +58,7 @@ function openShare(): void {
 
 watch(photoId, () => {
   currentPage.value = 1;
+  firstPageVisible.value = true;
   void nextTick(() => {
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       window.scrollTo({ top: 0 });
@@ -65,7 +74,11 @@ watch(photoId, () => {
 </script>
 
 <template>
-  <ComicShell v-model:drawer-open="drawerOpen" :sidebar-collapsed="sidebarCollapsed">
+  <ComicShell
+    v-model:drawer-open="drawerOpen"
+    :sidebar-collapsed="sidebarCollapsed"
+    :header-collapsed="headerCollapsed"
+  >
     <section
       v-if="status === 'loading'"
       class="read-loading flex min-h-full flex-1 flex-col items-center justify-center gap-4 rounded-xl bg-reader-bg p-6 text-sm text-reader-text"
@@ -96,6 +109,7 @@ watch(photoId, () => {
         :album-id="chapter.albumId"
         :photo-id="photoId"
         @update:current-page="currentPage = $event"
+        @update:first-page-visible="firstPageVisible = $event"
       >
         <template #footer="{ allEnabled }">
           <ReaderBottomNav

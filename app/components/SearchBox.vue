@@ -31,7 +31,7 @@ async function submit(): Promise<void> {
 <template>
   <form
     class="search-box relative w-full min-w-0"
-    :class="[`search-box--${variant}`, variant === 'compact' ? 'max-w-[520px]' : '']"
+    :class="[`search-box--${variant}`, variant === 'compact' ? 'max-w-[400px] lg:max-w-[520px]' : '']"
     role="search"
     @submit.prevent="submit"
   >

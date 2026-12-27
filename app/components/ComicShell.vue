@@ -4,8 +4,10 @@ import AppHeader from './AppHeader.vue';
 withDefaults(defineProps<{
   drawerOpen: boolean;
   sidebarCollapsed?: boolean;
+  headerCollapsed?: boolean;
 }>(), {
   sidebarCollapsed: false,
+  headerCollapsed: false,
 });
 
 defineEmits<{
@@ -15,7 +17,7 @@ defineEmits<{
 
 <template>
   <div class="comic-shell flex h-dvh min-w-0 flex-col overflow-hidden">
-    <AppHeader />
+    <AppHeader :collapsed="headerCollapsed" />
     <div class="comic-container relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
       <main
         id="main-content"

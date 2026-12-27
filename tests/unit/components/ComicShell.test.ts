@@ -25,4 +25,14 @@ describe('comicShell', () => {
     expect(wrapper.get('aside[aria-label="漫画信息"]').exists()).toBe(true);
     expect(wrapper.get('.sidebar-state').text()).toBe('true');
   });
+
+  it('passes the collapsed header state to the app header', () => {
+    const wrapper = mount(ComicShell, {
+      props: { drawerOpen: false, headerCollapsed: true },
+      slots: { default: '<p>漫画内容</p>' },
+    });
+    const header = wrapper.get('header.app-header');
+    expect(header.classes()).toContain('h-0');
+    expect(header.attributes('aria-hidden')).toBe('true');
+  });
 });

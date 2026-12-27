@@ -119,7 +119,7 @@ vi.mock('@/components/ReaderView.vue', async () => {
         albumId: String,
         photoId: String,
       },
-      emits: ['update:currentPage'],
+      emits: ['update:currentPage', 'update:firstPageVisible'],
       setup(_props, { slots }) {
         return () => h('section', { class: 'reader-view-stub' }, [
           slots.footer?.({
@@ -497,5 +497,69 @@ describe('read page', () => {
     await nextTick();
     await flushPromises();
     expect(wrapper.getComponent({ name: 'ReaderToolbar' }).props('currentPage')).toBe(1);
+  });
+
+  it('collapses the mobile header after the first page leaves and restores it on chapter change', async () => {
+    state.status.value = 'ready';
+    state.chapter.value = makeChapter();
+    state.album.value = makeAlbum();
+    state.sidebarAlbum.value = makeAlbum();
+    state.albumStatus.value = 'ready';
+    vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 1023px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })));
+    const wrapper = mount(ReadPage);
+    await settleSidebar(wrapper);
+    const headerBefore = wrapper.get('header.app-header');
+    expect(headerBefore.classes()).toContain('h-14');
+    expect(headerBefore.classes()).not.toContain('h-0');
+    expect(headerBefore.attributes('aria-hidden')).toBeUndefined();
+
+    wrapper.getComponent({ name: 'ReaderView' }).vm.$emit('update:firstPageVisible', false);
+    await nextTick();
+    const headerCollapsed = wrapper.get('header.app-header');
+    expect(headerCollapsed.classes()).toContain('h-0');
+    expect(headerCollapsed.attributes('aria-hidden')).toBe('true');
+    expect(headerCollapsed.attributes('inert')).toBeDefined();
+
+    mocks.route.params.photoId = '413447';
+    await nextTick();
+    await flushPromises();
+    const headerRestored = wrapper.get('header.app-header');
+    expect(headerRestored.classes()).not.toContain('h-0');
+    expect(headerRestored.attributes('aria-hidden')).toBeUndefined();
+  });
+
+  it('keeps the header visible on desktop even after the first page leaves', async () => {
+    state.status.value = 'ready';
+    state.chapter.value = makeChapter();
+    state.album.value = makeAlbum();
+    state.sidebarAlbum.value = makeAlbum();
+    state.albumStatus.value = 'ready';
+    vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })));
+    const wrapper = mount(ReadPage);
+    await settleSidebar(wrapper);
+
+    wrapper.getComponent({ name: 'ReaderView' }).vm.$emit('update:firstPageVisible', false);
+    await nextTick();
+    const header = wrapper.get('header.app-header');
+    expect(header.classes()).not.toContain('h-0');
+    expect(header.attributes('aria-hidden')).toBeUndefined();
   });
 });

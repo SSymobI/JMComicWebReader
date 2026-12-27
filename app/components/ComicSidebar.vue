@@ -56,15 +56,27 @@ function closeDrawer(): void {
     >
       <button
         type="button"
-        class="comic-sidebar__toggle"
-        :class="isCollapsed
-          ? 'fixed right-0 top-1/2 z-50 inline-flex h-12 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-l-full border border-r-0 border-line bg-surface p-0 text-xl leading-none text-secondary-text'
-          : 'absolute left-0 top-1/2 z-10 inline-flex h-12 w-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-surface p-0 text-xl leading-none text-secondary-text'"
+        class="comic-sidebar__toggle fixed top-1/2 z-40 inline-flex h-12 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-l-full border border-r-0 border-line bg-surface p-0 text-secondary-text shadow-[var(--shadow-float)] transition-[right,color,background-color] duration-300 ease-out hover:bg-subtle-bg hover:text-primary-text motion-reduce:transition-none"
+        :class="isCollapsed ? 'right-0' : 'right-[360px]'"
         :aria-label="isCollapsed ? '展开漫画信息' : '收起漫画信息'"
         :aria-expanded="!isCollapsed"
+        :title="isCollapsed ? '展开漫画信息' : '收起漫画信息'"
         @click="toggleCollapsed"
       >
-        <span aria-hidden="true">{{ isCollapsed ? '›' : '‹' }}</span>
+        <svg
+          class="comic-sidebar__toggle-icon size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          :data-direction="isCollapsed ? 'left' : 'right'"
+        >
+          <path v-if="isCollapsed" d="m15 18-6-6 6-6" />
+          <path v-else d="m9 18 6-6-6-6" />
+        </svg>
       </button>
       <div v-show="!isCollapsed" class="comic-sidebar__panel h-full w-full overflow-y-auto bg-surface p-5">
         <ComicSidebarContent

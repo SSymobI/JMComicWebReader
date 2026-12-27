@@ -194,17 +194,41 @@ describe('comicSidebar', () => {
       },
     });
     const toggle = wrapper.get('.comic-sidebar__toggle');
+    const sharedClasses = [
+      'fixed',
+      'top-1/2',
+      'rounded-l-full',
+      'border',
+      'border-r-0',
+      'border-line',
+      'bg-surface',
+      'transition-[right,color,background-color]',
+      'duration-300',
+    ];
+    expect(toggle.classes()).toEqual(expect.arrayContaining(sharedClasses));
+    expect(toggle.classes()).toContain('right-[360px]');
+    expect(toggle.classes()).not.toContain('right-0');
     expect(toggle.attributes('aria-label')).toBe('收起漫画信息');
     expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(toggle.attributes('title')).toBe('收起漫画信息');
+    expect(toggle.get('.comic-sidebar__toggle-icon').attributes('data-direction')).toBe('right');
 
     await toggle.trigger('click');
+    expect(toggle.classes()).toEqual(expect.arrayContaining(sharedClasses));
+    expect(toggle.classes()).toContain('right-0');
+    expect(toggle.classes()).not.toContain('right-[360px]');
     expect(toggle.attributes('aria-label')).toBe('展开漫画信息');
     expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(toggle.attributes('title')).toBe('展开漫画信息');
+    expect(toggle.get('.comic-sidebar__toggle-icon').attributes('data-direction')).toBe('left');
     expect(wrapper.get('.comic-sidebar__panel').attributes('style')).toContain('display: none');
 
     await toggle.trigger('click');
+    expect(toggle.classes()).toEqual(expect.arrayContaining(sharedClasses));
+    expect(toggle.classes()).toContain('right-[360px]');
     expect(toggle.attributes('aria-label')).toBe('收起漫画信息');
     expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(toggle.get('.comic-sidebar__toggle-icon').attributes('data-direction')).toBe('right');
   });
 
   it('configures the mobile drawer and emits close updates from the close button and mask', async () => {
