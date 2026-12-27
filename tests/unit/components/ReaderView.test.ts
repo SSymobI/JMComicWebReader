@@ -1,7 +1,7 @@
 import type { CachedChapter } from '@/types/jm';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import ReaderView from '@/components/ReaderView.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -239,6 +239,76 @@ describe('readerView', () => {
       const events = readerView.emitted('update:currentPage') ?? [];
       expect(events[events.length - 1]).toEqual([2]);
     });
+    wrapper.unmount();
+  });
+
+  it('reports when the first page leaves and re-enters the visible reading area', async () => {
+    let pageOffset = 0;
+    const rect = (top: number, bottom: number) => ({
+      top,
+      bottom,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: bottom - top,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.matches('main')) {
+        return rect(0, 600);
+      }
+      const pageNumber = Number(this.dataset.pageNumber);
+      if (pageNumber > 0) {
+        return rect((pageNumber - 1) * 500 - pageOffset, pageNumber * 500 - pageOffset);
+      }
+      return rect(0, 0);
+    });
+
+    const chapter = ref(makeChapter(25));
+    const photoId = ref(chapter.value.photoId);
+    const Host = defineComponent({
+      setup() {
+        return () => h('main', { class: 'test-scroller' }, [
+          h(ReaderView, {
+            chapter: chapter.value,
+            albumId: '400222',
+            photoId: photoId.value,
+          }),
+        ]);
+      },
+    });
+    const wrapper = mount(Host);
+    const readerView = wrapper.getComponent(ReaderView);
+    const scroller = wrapper.get('main');
+
+    pageOffset = 550;
+    await scroller.trigger('scroll');
+    await vi.waitFor(() => {
+      const events = readerView.emitted('update:firstPageVisible') ?? [];
+      expect(events[events.length - 1]).toEqual([false]);
+    });
+
+    pageOffset = 400;
+    await scroller.trigger('scroll');
+    await vi.waitFor(() => {
+      const events = readerView.emitted('update:firstPageVisible') ?? [];
+      expect(events[events.length - 1]).toEqual([true]);
+    });
+
+    pageOffset = 550;
+    await scroller.trigger('scroll');
+    await vi.waitFor(() => {
+      const events = readerView.emitted('update:firstPageVisible') ?? [];
+      expect(events[events.length - 1]).toEqual([false]);
+    });
+
+    chapter.value = makeChapter(25, '413447');
+    photoId.value = chapter.value.photoId;
+    await flushPromises();
+    const events = readerView.emitted('update:firstPageVisible') ?? [];
+    expect(events[events.length - 1]).toEqual([true]);
     wrapper.unmount();
   });
 });

@@ -14,6 +14,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:currentPage': [pageNumber: number];
+  'update:firstPageVisible': [visible: boolean];
 }>();
 
 const jmStore = useJmStore();
@@ -25,6 +26,7 @@ const allEnabled = computed(() => enabledCount.value >= total.value);
 const sentinel = ref<HTMLElement | null>(null);
 const root = ref<HTMLElement | null>(null);
 const currentPage = ref(1);
+const firstPageVisible = ref(true);
 
 let observer: IntersectionObserver | null = null;
 let scrollContainer: HTMLElement | null = null;
@@ -77,6 +79,14 @@ function setCurrentPage(pageNumber: number): void {
   emit('update:currentPage', pageNumber);
 }
 
+function setFirstPageVisible(visible: boolean): void {
+  if (visible === firstPageVisible.value) {
+    return;
+  }
+  firstPageVisible.value = visible;
+  emit('update:firstPageVisible', visible);
+}
+
 function updateCurrentPage(): void {
   if (!root.value || !scrollContainer) {
     return;
@@ -89,6 +99,11 @@ function updateCurrentPage(): void {
   const visibleBottom = containerRect.bottom;
   if (visibleBottom <= visibleTop) {
     return;
+  }
+  const firstPage = root.value.querySelector<HTMLElement>('.reader-page[data-page-number="1"]');
+  if (firstPage) {
+    const rect = firstPage.getBoundingClientRect();
+    setFirstPageVisible(rect.bottom > visibleTop && rect.top < visibleBottom);
   }
   const referenceY = visibleTop + (visibleBottom - visibleTop) * 0.35;
   const bands: PageBand[] = [];
@@ -148,6 +163,7 @@ onMounted(() => {
 watch(() => props.chapter, (nextChapter) => {
   enabledCount.value = initialCount(nextChapter.images.length);
   setCurrentPage(1);
+  setFirstPageVisible(true);
   if (observer) {
     void nextTick(() => {
       observeSentinel();

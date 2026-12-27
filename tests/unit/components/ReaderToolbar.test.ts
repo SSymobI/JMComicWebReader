@@ -150,10 +150,25 @@ describe('readerToolbar', () => {
     expect(nav.classes()).toEqual(expect.arrayContaining(['order-4', 'lg:order-none']));
     expect(slot.classes()).toEqual(expect.arrayContaining([
       'order-5',
+      'my-1',
       'basis-full',
-      'justify-end',
+      'justify-center',
       'lg:contents',
     ]));
-    expect(slot.get('.reader-toolbar__counter').text()).toBe('第 3 / 24 页');
+    expect(slot.classes()).not.toContain('justify-end');
+    const counter = slot.get('.reader-toolbar__counter');
+    expect(counter.text()).toBe('第 3 / 24 页');
+    expect(counter.classes()).toEqual(expect.arrayContaining(['tabular-nums', 'text-reader-text']));
+    for (const removedClass of [
+      'rounded-md',
+      'border',
+      'border-reader-border',
+      'bg-reader-control',
+      'px-2.5',
+      'py-1.5',
+      'min-h-9',
+    ]) {
+      expect(counter.classes()).not.toContain(removedClass);
+    }
   });
 });

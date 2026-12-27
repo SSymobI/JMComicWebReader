@@ -44,6 +44,14 @@ describe('searchBox', () => {
   });
 
   it('treats empty submission as invalid and supports compact/large variants', async () => {
+    const compact = mount(SearchBox, {
+      props: { variant: 'compact' },
+    });
+    expect(compact.get('form').classes()).toEqual(expect.arrayContaining([
+      'search-box--compact',
+      'max-w-[400px]',
+      'lg:max-w-[520px]',
+    ]));
     const wrapper = mount(SearchBox, {
       props: { variant: 'large' },
     });

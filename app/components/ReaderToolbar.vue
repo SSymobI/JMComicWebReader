@@ -78,10 +78,10 @@ function changeChapter(event: Event): void {
 
     <div
       v-if="pageTotal > 0"
-      class="reader-toolbar__counter-slot order-5 flex shrink-0 basis-full justify-end lg:contents"
+      class="reader-toolbar__counter-slot order-5 my-1 flex shrink-0 basis-full justify-center lg:contents"
     >
       <span
-        class="reader-toolbar__counter inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md border border-reader-border bg-reader-control px-2.5 py-1.5 text-[13px] leading-[1.2] text-reader-text tabular-nums"
+        class="reader-toolbar__counter inline-flex shrink-0 items-center whitespace-nowrap text-[13px] leading-[1.2] text-reader-text tabular-nums"
         :aria-label="`第 ${pageCurrent} 页，共 ${pageTotal} 页`"
         :title="`第 ${pageCurrent} 页，共 ${pageTotal} 页`"
       >
